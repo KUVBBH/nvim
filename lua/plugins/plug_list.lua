@@ -199,4 +199,26 @@ return {
 			end
 		end,
 	},
+
+	-- markdown渲染
+	{
+		"MeanderingProgrammer/render-markdown.nvim",
+		dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.nvim" }, -- 如果你使用 mini.nvim 套件
+		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.icons' },        -- 如果你使用独立的 mini 插件
+		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- 如果你更喜欢 nvim-web-devicons
+		---@module 'render-markdown'
+		---@type render.md.UserConfig
+		opts = {},
+	},
+
+	-- 制表插件
+	-- Markdown 表格插件
+	{
+		"dhruvasagar/vim-table-mode",
+		ft = "markdown",
+		config = function()
+			-- 直接调用刚才提取出去的配置模块
+			require("table_mode-config").setup()
+		end,
+	},
 }
