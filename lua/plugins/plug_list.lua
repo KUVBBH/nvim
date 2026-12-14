@@ -208,7 +208,10 @@ return {
 		-- dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- 如果你更喜欢 nvim-web-devicons
 		---@module 'render-markdown'
 		---@type render.md.UserConfig
-		opts = {},
+		opts = {
+			file_types = { "markdown", "codecompanion", "codecompanion_chat_input" },
+			-- 你的其他配置...
+		},
 	},
 
 	-- 制表插件
