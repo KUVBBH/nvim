@@ -1,17 +1,14 @@
 local MODEL = "deepseek"
 
 local rules = require("CodeCompanion-config.rules")
-local http_adapters = require("CodeCompanion-config.adapters").http
+local adapters_mod = require("CodeCompanion-config.adapters")
+local http_adapters = adapters_mod.http
 local prompt_library = require("CodeCompanion-config.prompts").library
 
-local cfg = require("ai-list").codecompanion[MODEL]
+local cfg = adapters_mod.configs[MODEL]
 
 if not cfg or not cfg.endpoint then
-	vim.notify(
-		("未在 ai-list 中找到有效的 %s 配置"):format(MODEL),
-		vim.log.levels.ERROR,
-		{ title = "CodeCompanion" }
-	)
+	vim.notify(("未找到有效的 %s 配置"):format(MODEL), vim.log.levels.ERROR, { title = "CodeCompanion" })
 	return
 end
 
