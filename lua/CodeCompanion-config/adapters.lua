@@ -28,8 +28,8 @@ M.configs = {
 		formatted_name = "DeepSeek",
 		base = "deepseek",
 		endpoint = "https://api.deepseek.com",
-		model = "deepseek-flash", -- 默认使用最新的 flash 模型
-		models = { "deepseek-flash", "deepseek-v4-pro" }, -- 可切换的模型列表
+		model = "deepseek-v4-flash", -- 默认使用最新的 flash 模型
+		models = { "deepseek-v4-flash", "deepseek-v4-pro" }, -- 可切换的模型列表
 		api_key = vim.env.DEEPSEEK_API_KEY,
 	},
 }

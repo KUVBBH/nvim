@@ -43,7 +43,18 @@ require("codecompanion").setup({
 		chat = {
 			adapter = MODEL,
 			opts = { system_prompt = rules.build_system_prompt },
-			tools = { opts = { system_prompt = { enabled = true } } },
+			tools = {
+				opts = {
+					system_prompt = { enabled = true },
+					-- 默认预加载文件工具组，否则新会话没有任何工具可用，AI 只能文字回复
+					default_tools = { "files" },
+					-- ask 模式：写入类工具仍走 diff 确认
+					approval_mode = "ask",
+				},
+				-- 只读查看类工具免确认
+				read_file = { opts = { require_approval_before = false } },
+				grep_search = { opts = { require_approval_before = false } },
+			},
 		},
 		inline = { adapter = MODEL },
 		shared = {},
