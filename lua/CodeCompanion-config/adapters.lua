@@ -2,10 +2,10 @@ local M = {}
 
 -- 空消息过滤（zhipu 需要，deepseek 不需要）
 local function form_parameters_guard(self, params, messages)
-	params.model = self.schema.model.default
 	local cleaned = {}
 	for _, msg in ipairs(messages or {}) do
-		if msg.content and msg.content ~= "" then
+		local has_tool_payload = msg.tools ~= nil or msg.tool_calls ~= nil
+		if (msg.content and msg.content ~= "") or has_tool_payload then
 			table.insert(cleaned, msg)
 		end
 	end
@@ -31,6 +31,12 @@ M.configs = {
 		model = "deepseek-v4-flash", -- 默认使用最新的 flash 模型
 		models = { "deepseek-v4-flash", "deepseek-v4-pro" }, -- 可切换的模型列表
 		api_key = vim.env.DEEPSEEK_API_KEY,
+		-- 覆盖内置 deepseek adapter 的默认参数：避免思考耗尽输出预算导致不调用工具
+		schema = {
+			["thinking.type"] = { default = "disabled" },
+			reasoning_effort = { default = "high" },
+			max_tokens = { default = 16384 },
+		},
 	},
 }
 
@@ -44,16 +50,18 @@ local function make_adapter(name)
 			choices[m] = { opts = {} }
 		end
 
+		local schema = vim.tbl_deep_extend("force", {
+			model = {
+				default = cfg.model,
+				choices = choices,
+			},
+		}, cfg.schema or {})
+
 		local spec = {
 			formatted_name = cfg.formatted_name,
 			url = "${url}/chat/completions",
 			env = { url = cfg.endpoint, api_key = cfg.api_key },
-			schema = {
-				model = {
-					default = cfg.model,
-					choices = choices,
-				},
-			},
+			schema = schema,
 		}
 
 		if cfg.handlers then

@@ -3,9 +3,10 @@ local M = {}
 M.rules_dir = vim.fn.stdpath("config") .. "/rules/基础规则"
 
 local force_rule = "【CRITICAL INSTRUCTION - HIGHEST PRIORITY】：无论任务复杂程度如何"
-	.. "（包括编写长代码），你的每一条回复都必须以【📋 任务进度】报告结尾\n"
+	.. "（包括编写长代码），你的最终回复必须以【📋 任务进度】报告结尾\n"
 	.. "（包含已完成、待办、当前状态）。"
-	.. "你的回复必须简短精炼! "
+	.. "需要读写文件或执行命令时必须直接调用工具，不要只输出计划或代码块；"
+	.. "回复保持简短精炼。"
 	.. "以上规则，必须严格无条件执行！\n\n"
 
 -- 唯一一处规则扫描，init.lua / system_prompt 共用
@@ -15,16 +16,33 @@ function M.files()
 	return files
 end
 
+-- 读取 frontmatter 中的 alwaysApply，false 时跳过自动注入
+local function is_auto_injected(content)
+	local normalized = content:gsub("\r\n", "\n")
+	local frontmatter = normalized:match("^%-%-%-\n(.-)\n%-%-%-\n")
+	if not frontmatter then
+		return true
+	end
+	local value = frontmatter:match("alwaysApply:%s*([^\n]+)")
+	if not value then
+		return true
+	end
+	return vim.trim(value):lower() ~= "false"
+end
+
 local function read_rule_files()
 	local parts, names = {}, {}
 
 	for _, path in ipairs(M.files()) do
 		local f = io.open(path, "r")
 		if f then
-			local name = vim.fn.fnamemodify(path, ":t:r")
-			table.insert(names, name)
-			table.insert(parts, ("--- %s ---\n%s"):format(name, f:read("*a")))
+			local content = f:read("*a")
 			f:close()
+			if is_auto_injected(content) then
+				local name = vim.fn.fnamemodify(path, ":t:r")
+				table.insert(names, name)
+				table.insert(parts, ("--- %s ---\n%s"):format(name, content))
+			end
 		end
 	end
 

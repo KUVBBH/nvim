@@ -35,7 +35,11 @@ M.library = {
 		1,
 		"explain_cn",
 		"用中文解释选中的代码",
-		"当被要求解释代码时，请遵循以下步骤:",
+		"当被要求解释代码时，请按以下步骤用中文回答:\n"
+			.. "1. 说明代码整体作用；\n"
+			.. "2. 逐段解释关键逻辑与数据流；\n"
+			.. "3. 指出潜在问题或注意事项。\n"
+			.. "直接给出结论，保持简洁。",
 		function(ctx, input)
 			return ("请解释 buffer %d 中的这段代码:\n```%s\n%s\n```"):format(ctx.bufnr, ctx.filetype, input)
 		end

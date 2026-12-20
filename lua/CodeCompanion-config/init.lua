@@ -46,8 +46,8 @@ require("codecompanion").setup({
 			tools = {
 				opts = {
 					system_prompt = { enabled = true },
-					-- 默认预加载文件工具组，否则新会话没有任何工具可用，AI 只能文字回复
-					default_tools = { "files" },
+					-- 默认预加载文件工具组及常用工具，避免需要命令/联网时无工具可用
+					default_tools = { "files", "run_command", "web_search", "fetch_webpage", "get_diagnostics" },
 					-- ask 模式：写入类工具仍走 diff 确认
 					approval_mode = "ask",
 				},
