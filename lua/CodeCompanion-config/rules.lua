@@ -57,11 +57,19 @@ function M.build_table()
 	}
 
 	for _, path in ipairs(M.files()) do
-		local name = vim.fn.fnamemodify(path, ":t:r")
-		rules[name] = {
-			description = "自定义规则: " .. name,
-			files = { path },
-		}
+		local f = io.open(path, "r")
+		if f then
+			local content = f:read("*a")
+			f:close()
+			-- 只展示真正会被注入的规则，避免提示与实际加载不一致
+			if is_auto_injected(content) then
+				local name = vim.fn.fnamemodify(path, ":t:r")
+				rules[name] = {
+					description = "自定义规则: " .. name,
+					files = { path },
+				}
+			end
+		end
 	end
 
 	return rules
