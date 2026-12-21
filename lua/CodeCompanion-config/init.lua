@@ -25,13 +25,12 @@ if not cfg.api_key then
 	)
 end
 
--- 构造规则表并收集规则名，用于欢迎语
+-- 构造规则表并收集"自动注入"的规则名，用于欢迎语
+-- （规则库 250+ 条仅用于 /rules 选择，不在欢迎语里罗列）
 local rule_table = rules.build_table()
 local rule_names = {}
-for name in pairs(rule_table) do
-	if name ~= "opts" then
-		table.insert(rule_names, name)
-	end
+for _, path in ipairs(rules.files()) do
+	table.insert(rule_names, vim.fn.fnamemodify(path, ":t:r"))
 end
 table.sort(rule_names)
 

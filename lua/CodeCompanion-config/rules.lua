@@ -1,6 +1,8 @@
 local M = {}
 
-M.rules_dir = vim.fn.stdpath("config") .. "/rules/基础规则"
+M.base_rules_dir = vim.fn.stdpath("config") .. "/rules/基础规则"
+M.library_rules_dir = vim.fn.stdpath("config") .. "/rules/规则"
+M.rules_dir = M.base_rules_dir
 
 local force_rule = "【CRITICAL INSTRUCTION - HIGHEST PRIORITY】：无论任务复杂程度如何"
 	.. "（包括编写长代码），你的最终回复必须以【📋 任务进度】报告结尾\n"
@@ -9,10 +11,26 @@ local force_rule = "【CRITICAL INSTRUCTION - HIGHEST PRIORITY】：无论任务
 	.. "回复保持简短精炼。"
 	.. "以上规则，必须严格无条件执行！\n\n"
 
--- 唯一一处规则扫描，init.lua / system_prompt 共用
-function M.files()
-	local files = vim.fn.glob(M.rules_dir .. "/*.md*", false, true)
+local function glob_md(dir)
+	local files = vim.fn.glob(dir .. "/*.md*", false, true)
 	table.sort(files)
+	return files
+end
+
+-- 自动注入用：只扫描 基础规则/
+function M.files()
+	return glob_md(M.base_rules_dir)
+end
+
+-- /rules 选择器用：基础规则 + 规则库（规则库永不自动注入）
+function M.library_files()
+	local files = {}
+	for _, p in ipairs(glob_md(M.base_rules_dir)) do
+		table.insert(files, p)
+	end
+	for _, p in ipairs(glob_md(M.library_rules_dir)) do
+		table.insert(files, p)
+	end
 	return files
 end
 
@@ -50,26 +68,19 @@ local function read_rule_files()
 end
 
 -- 供 /rules 选择器使用：每个规则文件一条记录
+-- 注意：规则库（规则/）仅在此处登记，自动注入只读 基础规则/
 function M.build_table()
 	local rules = {
 		-- 规则内容已由 build_system_prompt 注入，这里不再 autoload，避免重复占用 token
 		opts = { chat = { autoload = {} } },
 	}
 
-	for _, path in ipairs(M.files()) do
-		local f = io.open(path, "r")
-		if f then
-			local content = f:read("*a")
-			f:close()
-			-- 只展示真正会被注入的规则，避免提示与实际加载不一致
-			if is_auto_injected(content) then
-				local name = vim.fn.fnamemodify(path, ":t:r")
-				rules[name] = {
-					description = "自定义规则: " .. name,
-					files = { path },
-				}
-			end
-		end
+	for _, path in ipairs(M.library_files()) do
+		local name = vim.fn.fnamemodify(path, ":t:r")
+		rules[name] = {
+			description = "自定义规则: " .. name,
+			files = { path },
+		}
 	end
 
 	return rules
